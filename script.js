@@ -87,14 +87,14 @@ const audio = new Audio("Join Me In Death.mp3");
 audio.loop = true;
 audio.volume = 0.2;
 
-document.addEventListener("click", () => {
-    audio.play();
-}, { once: true });
-
-function tocarMusica() {
-    audio.play();
+// função que garante reprodução no iPhone
+function iniciarAudio() {
+    audio.play().catch(() => {});
+    
+    document.removeEventListener("click", iniciarAudio);
+    document.removeEventListener("touchstart", iniciarAudio);
 }
 
-function pausarMusica() {
-    audio.pause();
-}
+// eventos para desktop e mobile (iPhone incluso)
+document.addEventListener("click", iniciarAudio);
+document.addEventListener("touchstart", iniciarAudio);
