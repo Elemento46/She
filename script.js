@@ -1,4 +1,5 @@
 let highestZ = 1;
+
 class Paper {
     holdingPaper = false;
     mouseTouchX = 0;
@@ -13,57 +14,69 @@ class Paper {
     currentPaperX = 0;
     currentPaperY = 0;
     rotating = false;
+
     init(paper) {
-        document.addEventListener('mousemove', (e) => {
+
+        const moveHandler = (clientX, clientY) => {
             if (!this.rotating) {
-                this.mouseX = e.clientX;
-                this.mouseY = e.clientY;
+                this.mouseX = clientX;
+                this.mouseY = clientY;
                 this.velX = this.mouseX - this.prevMouseX;
                 this.velY = this.mouseY - this.prevMouseY;
             }
-            const dirX = e.clientX - this.mouseTouchX;
-            const dirY = e.clientY - this.mouseTouchY;
-            const dirLength = Math.sqrt(dirX * dirX + dirY * dirY);
-            const dirNormalizedX = dirX / dirLength;
-            const dirNormalizedY = dirY / dirLength;
-            const angle = Math.atan2(dirNormalizedY, dirNormalizedX);
-            let degrees = 180 * angle / Math.PI;
-            degrees = (360 + Math.round(degrees)) % 360;
-            if (this.rotating) {
-                this.rotation = degrees;
-            }
+
             if (this.holdingPaper) {
-                if (!this.rotating) {
-                    this.currentPaperX += this.velX;
-                    this.currentPaperY += this.velY;
-                }
+                this.currentPaperX += this.velX;
+                this.currentPaperY += this.velY;
+
                 this.prevMouseX = this.mouseX;
                 this.prevMouseY = this.mouseY;
-                paper.style.transform = `translateX(${this.currentPaperX}px) translateY(${this.currentPaperY}px) rotateZ(${this.rotation}deg)`;
+
+                paper.style.transform =
+                    `translateX(${this.currentPaperX}px) translateY(${this.currentPaperY}px) rotateZ(${this.rotation}deg)`;
             }
-        })
+        };
+
+        document.addEventListener('mousemove', (e) => {
+            moveHandler(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            moveHandler(touch.clientX, touch.clientY);
+        });
+
+        const startHandler = (clientX, clientY) => {
+            this.holdingPaper = true;
+            paper.style.zIndex = highestZ++;
+            this.mouseTouchX = clientX;
+            this.mouseTouchY = clientY;
+            this.prevMouseX = clientX;
+            this.prevMouseY = clientY;
+        };
+
         paper.addEventListener('mousedown', (e) => {
             if (this.holdingPaper) return;
-            this.holdingPaper = true;
-            paper.style.zIndex = highestZ;
-            highestZ += 1;
-            if (e.button === 0) {
-                this.mouseTouchX = this.mouseX;
-                this.mouseTouchY = this.mouseY;
-                this.prevMouseX = this.mouseX;
-                this.prevMouseY = this.mouseY;
-            }
-            if (e.button === 2) {
-                this.rotating = true;
-            }
+            startHandler(e.clientX, e.clientY);
         });
+
+        paper.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            startHandler(touch.clientX, touch.clientY);
+        });
+
         window.addEventListener('mouseup', () => {
             this.holdingPaper = false;
-            this.rotating = false;
+        });
+
+        window.addEventListener('touchend', () => {
+            this.holdingPaper = false;
         });
     }
 }
+
 const papers = Array.from(document.querySelectorAll('.paper'));
+
 papers.forEach(paper => {
     const p = new Paper();
     p.init(paper);
@@ -74,12 +87,10 @@ const audio = new Audio("Join Me In Death.mp3");
 audio.loop = true;
 audio.volume = 0.2;
 
-// toca automaticamente no primeiro clique em qualquer lugar da página
 document.addEventListener("click", () => {
     audio.play();
 }, { once: true });
 
-// funções opcionais
 function tocarMusica() {
     audio.play();
 }

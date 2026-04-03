@@ -8,6 +8,7 @@ body {
     background-size: 1000px;
     background-image: url("https://www.psdgraphics.com/wp-content/uploads/2022/01/white-math-paper-texture.jpg");
     background-position: center center;
+    overflow: hidden;
 }
 
 .paper {
@@ -18,6 +19,7 @@ body {
     transform: rotateZ(-5deg);
     box-shadow: 1px 15px 20px 0px rgba(0, 0, 0, 0.5);
     position: absolute;
+    max-width: 90vw;
 }
 
 .paper.heart {
@@ -62,23 +64,40 @@ img {
     opacity: 0.6;
 }
 
-.paper.red {
-    /*   filter: hue-rotate(90deg); */
-}
-
-.paper:nth-of-type(3n) {
-    background-position: left top;
-}
-
-.paper:nth-of-type(3n) {
-    /*   filter: hue-rotate(200deg); */
-}
-
 p {
     font-family: 'Zeyada';
     font-size: 50px;
     color: rgb(0, 0, 100);
     opacity: 0.75;
     user-select: none;
+}
 
+/* RESPONSIVIDADE */
+@media (max-width: 600px) {
+    .paper {
+        padding: 15px 20px;
+    }
+
+    p {
+        font-size: 30px;
+    }
+
+    .paper.image p {
+        font-size: 22px;
+    }
+
+    img {
+        width: 100px;
+        max-height: 150px;
+    }
+
+    #foto1 {
+        width: 140px;
+        max-height: 220px;
+    }
+
+    .paper.heart {
+        width: 150px;
+        height: 150px;
+    }
 }
